@@ -38,6 +38,11 @@
   - type: MindContainer
   - type: RequireProjectileTarget
     active: False
+   # Lambda-Tweak : Z-Levels
+  - type: CEZPhysics
+  - type: CEZLevelViewer
+    lookUp: true
+  # Lambda-Tweak : Z-Levels
 
 # The progenitor. This should only container the most basic components possible.
 # Only put things on here if every mob *must* have it. This includes ghosts.
@@ -54,6 +59,7 @@
   - type: MobMover
   - type: MovementSpeedModifier
   - type: LagCompensation
+  - type: SpeechBarks # Lambda-Tweak : Barks
 
 - type: entity
   save: false

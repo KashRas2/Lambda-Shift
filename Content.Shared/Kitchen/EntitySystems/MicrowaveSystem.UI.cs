@@ -50,6 +50,13 @@ public abstract partial class MicrowaveSystem
     [SubscribeLocalEvent]
     private void OnSelectCookTime(Entity<MicrowaveComponent> ent, ref MicrowaveSelectCookTimeMessage args)
     {
+        // Lambda-Tweak : MicrowaveBattery
+        var isPowered = TryComp<MicrowaveBatteryComponent>(ent, out var microwaveBattery)
+        && !microwaveBattery.NetworkPower
+            ? HasChargedBattery(ent)
+            : _power.IsPowered(ent.Owner);
+        // Lambda-Tweak : MicrowaveBattery
+
         SetCookTime(ent.AsNullable(), args.NewCookTime, args.ButtonIndex, args.Actor);
     }
 

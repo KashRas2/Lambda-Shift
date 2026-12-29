@@ -9,6 +9,7 @@
   materialComposition:
     Steel: 75 # 0.75 sheets; 0.5 for the lattice, 0.25 for the tile
   baseTurf: Lattice
+  transparent: true # Lambda-Tweak : Z-Levels
 
 - type: tile
   id: Plating

@@ -1,0 +1,63 @@
+- type: speechBark
+  id: GhostRadio
+  sound: /Audio/_Lambda/Voice/Vocal-Barks/noise-bark.ogg
+  roundStart: false
+
+- type: speechBark
+  id: SkeletonBarkOne
+  sound:
+    collection: LambdaSkeletonBark
+  roundStart: false
+
+- type: speechBark
+  id: CanineVoice
+  sound: /Audio/_Lambda/Voice/Vocal-Barks/bark-bark.ogg
+  roundStart: false
+
+- type: speechBark
+  id: FelineVoice
+  sound: /Audio/_Lambda/Voice/Vocal-Barks/bark-meow.ogg
+  roundStart: false
+
+- type: speechBark
+  id: StatisticSound
+  sound: /Audio/_Lambda/Voice/Vocal-Barks/undertale-stats.ogg
+  roundStart: false
+
+- type: speechBark
+  id: DefaultBarkSound
+  sound: /Audio/_Lambda/Voice/Vocal-Barks/undertale-default.ogg
+  roundStart: false
+
+- type: speechBark
+  id: YetAnotherDefaultBarkSound
+  sound: /Audio/_Lambda/Voice/Vocal-Barks/oneshot-text.ogg
+  roundStart: false
+
+- type: speechBark
+  id: AngryFlowey
+  sound: /Audio/_Lambda/Voice/Vocal-Barks/undertale-flowey-angry.ogg
+  roundStart: false
+
+- type: speechBark
+  id: OneshotRobot
+  sound: /Audio/_Lambda/Voice/Vocal-Barks/oneshot-robot.ogg
+  roundStart: false
+
+- type: speechBark
+  id: FatalErrorSans
+  sound:
+    collection: LambdaFatalErrorSans
+  roundStart: false
+
+- type: speechBark
+  id: Gaster
+  sound:
+    collection: LambdaGaster
+  roundStart: false
+
+- type: speechBark
+  id: Sam
+  sound:
+    collection: LambdaSam
+  roundStart: false

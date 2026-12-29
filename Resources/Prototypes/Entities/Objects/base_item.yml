@@ -46,6 +46,7 @@
   - type: DamageExaminable
   - type: Rotatable
     increment: 30
+  - type: CEZPhysics # Lambda-Tweak : Z-Levels
 
 - type: entity
   abstract: true

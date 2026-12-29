@@ -1,3 +1,4 @@
+using Content.Shared._Lambda.Fluids;
 using Content.Server.Fluids.Components;
 using Content.Server.Spreader;
 using Content.Shared.Chemistry;
@@ -10,6 +11,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Fluids;
 using Content.Shared.Fluids.Components;
 using Content.Shared.IdentityManagement;
+using Content.Shared.Inventory;
 using Content.Shared.Maps;
 using Content.Shared.Popups;
 using Content.Shared.Slippery;
@@ -33,6 +35,8 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
     [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private InventorySystem _inventory = default!; // Lambda-Tweak : Stains
+    [Dependency] private SpreaderSystem _spreader = default!; // Lambda-Tweak : Z-Levels
 
     [Dependency] private EntityQuery<PuddleComponent> _puddleQuery = default!;
     [Dependency] private EntityQuery<EvaporationSparkleComponent> _evaporationSparklesQuery = default!;
@@ -49,11 +53,80 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
 
         SubscribeLocalEvent<PuddleComponent, SpreadNeighborsEvent>(OnPuddleSpread);
         SubscribeLocalEvent<PuddleComponent, SlipEvent>(OnPuddleSlip);
+
+        SubscribeLocalEvent<InventoryComponent, MoveEvent>(OnStepInPuddle); // Lambda-Tweak : Stains
     }
+
+    // Lambda-Tweak : Stains
+    private void OnStepInPuddle(Entity<InventoryComponent> ent, ref MoveEvent args)
+    {
+        var gridUid = _transform.GetGrid(args.NewPosition);
+        if (!gridUid.HasValue || !TryComp<MapGridComponent>(gridUid, out var grid))
+            return;
+
+        if (_transform.GetGrid(args.OldPosition) != gridUid
+        || _map.CoordinatesToTile(gridUid.Value, grid, args.OldPosition) == _map.CoordinatesToTile(gridUid.Value, grid, args.NewPosition))
+            return;
+
+        var tile = _map.GetTileRef(gridUid.Value, grid, args.NewPosition);
+
+        if (!TryGetPuddle(tile, out var puddleUid) || !_puddleQuery.TryGetComponent(puddleUid, out var puddleComp))
+            return;
+
+        if (!_solutionContainerSystem.ResolveSolution(puddleUid, puddleComp.SolutionName, ref puddleComp.Solution, out var solution))
+            return;
+
+        if (solution.Volume <= FixedPoint2.Zero)
+            return;
+
+        var transferAmount = FixedPoint2.Min(FixedPoint2.New(1), solution.Volume);
+        var splitSol = _solutionContainerSystem.SplitSolution(puddleComp.Solution.Value, transferAmount);
+
+        if (_inventory.TryGetSlotEntity(ent.Owner, "shoes", out var shoes))
+        {
+            var spilledEvent = new SpilledOnEvent(puddleUid, splitSol);
+            var relayedEvent = new InventoryRelayedEvent<SpilledOnEvent>(spilledEvent);
+            RaiseLocalEvent(shoes.Value, relayedEvent);
+        }
+    }
+    // Lambda-Tweak : Stains
+
+    // Lambda-Tweak : Z-Levels
+    private bool TryFallThrough(Entity<PuddleComponent> entity)
+    {
+        var xform = Transform(entity);
+        if (xform.GridUid is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var grid))
+            return false;
+
+        var indices = _map.TileIndicesFor(gridUid, grid, xform.Coordinates);
+        var tileRef = _map.GetTileRef(gridUid, grid, indices);
+
+        if (!tileRef.Tile.IsEmpty && !_turf.IsSpace(tileRef))
+            return false;
+
+        if (!_spreader.TryFindDropTile(gridUid, grid, indices, out _, out _, out var drop))
+            return false;
+
+        if (_solutionContainerSystem.ResolveSolution(entity.Owner, entity.Comp.SolutionName, ref entity.Comp.Solution, out var solution)
+            && solution.Volume > FixedPoint2.Zero)
+        {
+            var all = _solutionContainerSystem.SplitSolution(entity.Comp.Solution.Value, solution.Volume);
+            TrySpillAt(drop, all, out _, false);
+        }
+
+        QueueDel(entity);
+        return true;
+    }
+    // Lambda-Tweak : Z-Levels
 
     // TODO: This can be predicted once https://github.com/space-wizards/RobustToolbox/pull/5849 is merged
     private void OnPuddleSpread(Entity<PuddleComponent> entity, ref SpreadNeighborsEvent args)
     {
+        // Lambda-Tweak : Z-Levels
+        if (TryFallThrough(entity))
+            return;
+        // Lambda-Tweak : Z-Levels
+
         // Overflow is the source of the overflowing liquid. This contains the excess fluid above overflow limit (20u)
         var overflow = GetOverflowSolution(entity.Owner, entity.Comp);
 
@@ -62,6 +135,49 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
             RemCompDeferred<ActiveEdgeSpreaderComponent>(entity);
             return;
         }
+
+        // Lambda-Tweak : Z-Levels
+        var dropCount = args.ZDownFreeTiles.Count + args.ZDownNeighbors.Count;
+        if (dropCount > 0 && args.Updates > 0)
+        {
+            var dropAmount = overflow.Volume / dropCount;
+
+            foreach (var (_, dropTile) in args.ZDownFreeTiles)
+            {
+                if (args.Updates <= 0)
+                    break;
+
+                TrySpillAt(dropTile, overflow.SplitSolution(dropAmount), out _, false);
+                args.Updates--;
+            }
+
+            foreach (var below in args.ZDownNeighbors)
+            {
+                if (args.Updates <= 0)
+                    break;
+
+                if (!_puddleQuery.HasComponent(below))
+                    continue;
+
+                TryAddSolution(below, overflow.SplitSolution(dropAmount), false);
+                args.Updates--;
+            }
+
+            if (overflow.Volume == FixedPoint2.Zero)
+            {
+                RemCompDeferred<ActiveEdgeSpreaderComponent>(entity);
+                return;
+            }
+
+            if (args.Updates <= 0)
+            {
+                if (_solutionContainerSystem.ResolveSolution(entity.Owner, entity.Comp.SolutionName, ref entity.Comp.Solution))
+                    _solutionContainerSystem.TryAddSolution(entity.Comp.Solution.Value, overflow);
+
+                return;
+            }
+        }
+        // Lambda-Tweak : Z-Levels
 
         // For overflows, we never go to a fully evaporative tile just to avoid continuously having to mop it.
 
@@ -261,6 +377,14 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         // Take 15% of the puddle solution
         var splitSol = _solutionContainerSystem.SplitSolution(entity.Comp.Solution.Value, solution.Volume * 0.15f);
         Reactive.DoEntityReaction(args.Slipped, splitSol, ReactionMethod.Touch);
+
+        // Lambda-Tweak : Stains
+        if (splitSol.Volume > 0)
+        {
+            var stainEv = new SpilledOnEvent(entity.Owner, splitSol.Clone());
+            RaiseLocalEvent(args.Slipped, stainEv);
+        }
+        // Lambda-Tweak : Stains
     }
 
     /// <summary>
@@ -426,6 +550,14 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
 
             targets.Add(owner);
             Reactive.DoEntityReaction(owner, splitSolution, ReactionMethod.Touch);
+
+            // Lambda-Tweak : Stains
+            if (splitSolution.Volume > 0)
+            {
+                RaiseLocalEvent(owner, new SpilledOnEvent(entity, splitSolution.Clone()));
+            }
+            // Lambda-Tweak : Stains
+
             Popups.PopupEntity(Loc.GetString("spill-land-spilled-on-other",
                     ("spillable", entity),
                     ("target", Identity.Entity(owner, EntityManager))),
@@ -485,6 +617,11 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
         // If space return early, let that spill go out into the void
         if (tileRef.Tile.IsEmpty || _turf.IsSpace(tileRef))
         {
+            // Lambda-Tweak : Z-Levels
+            if (_spreader.TryFindDropTile(tileRef.GridUid, tileRef.GridIndices, out var dropTile))
+                return TrySpillAt(dropTile, solution, out puddleUid, sound, tileReact);
+            // Lambda-Tweak : Z-Levels
+
             puddleUid = EntityUid.Invalid;
             return false;
         }

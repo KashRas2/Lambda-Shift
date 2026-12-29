@@ -1,0 +1,56 @@
+using Content.Shared._Lambda.CCVar;
+using Content.Shared.VoiceMask;
+using Content.Shared._Lambda.SpeechBarks;
+using Robust.Shared.Configuration;
+using Content.Shared.Inventory;
+
+namespace Content.Server.VoiceMask;
+
+public partial class VoiceMaskSystem
+{
+    private void InitializeBarks()
+    {
+        SubscribeLocalEvent<VoiceMaskComponent, InventoryRelayedEvent<TransformSpeakerBarkEvent>>(OnSpeakerVoiceTransform);
+        SubscribeLocalEvent<VoiceMaskComponent, VoiceMaskChangeBarkMessage>(OnChangeBark);
+        SubscribeLocalEvent<VoiceMaskComponent, VoiceMaskChangeBarkPitchMessage>(OnChangePitch);
+    }
+
+    private void OnSpeakerVoiceTransform(EntityUid uid, VoiceMaskComponent component, ref InventoryRelayedEvent<TransformSpeakerBarkEvent> args)
+    {
+        if (!ProtoMan.TryIndex<SpeechBarkPrototype>(component.BarkId, out var proto))
+            return;
+
+        args.Args.Data.Pitch = Math.Clamp(component.BarkPitch, _cfgManager.GetCVar(LCCVars.BarksMinPitch),
+            _cfgManager.GetCVar(LCCVars.BarksMaxPitch));
+
+        args.Args.Data.Sound = proto.Sound;
+    }
+
+    private void OnChangeBark(EntityUid uid, VoiceMaskComponent component, VoiceMaskChangeBarkMessage message)
+    {
+        if (!ProtoMan.HasIndex<SpeechBarkPrototype>(message.Proto))
+        {
+            _popupSystem.PopupEntity(Loc.GetString("voice-mask-voice-popup-invalid"), uid);
+            return;
+        }
+
+        component.BarkId = message.Proto;
+        _popupSystem.PopupEntity(Loc.GetString("voice-mask-voice-popup-success"), uid);
+
+        UpdateUI((uid, component));
+    }
+
+    private void OnChangePitch(EntityUid uid, VoiceMaskComponent component, VoiceMaskChangeBarkPitchMessage message)
+    {
+        if (!float.TryParse(message.Pitch, out var pitchValue))
+        {
+            _popupSystem.PopupEntity(Loc.GetString("voice-mask-voice-popup-invalid-pitch"), uid);
+            return;
+        }
+
+        component.BarkPitch = pitchValue;
+        _popupSystem.PopupEntity(Loc.GetString("voice-mask-voice-popup-success"), uid);
+
+        UpdateUI((uid, component));
+    }
+}

@@ -85,9 +85,16 @@ public abstract partial class MicrowaveSystem
     /// </summary>
     public void StartCooking(Entity<MicrowaveComponent> microwave, EntityUid? user)
     {
+        // Lambda-Tweak : MicrowaveBattery
+        var isPowered = TryComp<MicrowaveBatteryComponent>(microwave, out var microwaveBattery)
+        && !microwaveBattery.NetworkPower
+            ? HasChargedBattery(microwave)
+            : !_power.IsPowered(microwave.Owner);
+        // Lambda-Tweak : MicrowaveBattery
+
         if (!HasContents(microwave.AsNullable())
             || IsActiveMicrowave(microwave.AsNullable())
-            || !_power.IsPowered(microwave.Owner))
+            || isPowered) // Lambda-Tweak : Microwave
             return;
 
         var contents = GetMicrowaveContents(microwave.AsNullable());
@@ -219,6 +226,7 @@ public abstract partial class MicrowaveSystem
 
         if (beingMicrowaved.Handled)
         {
+            SetAppearance(microwave, null, opened: false); // Lambda-Tweak : Microwave
             UpdateUI(microwave.AsNullable());
             shouldStopMicrowave = true;
             return;

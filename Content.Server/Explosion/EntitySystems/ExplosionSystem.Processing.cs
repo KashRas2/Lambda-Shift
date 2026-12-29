@@ -4,6 +4,7 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.Database;
 using Content.Shared.Explosion;
 using Content.Shared.Explosion.Components;
+using Content.Shared._Lambda.Explosion.Events;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
 using Robust.Shared.Map;
@@ -131,6 +132,8 @@ public sealed partial class ExplosionSystem
             // has the explosion finished processing?
             if (_activeExplosion.FinishedProcessing)
             {
+                _activeExplosion.FlushZLeaks(); // Lambda-Tweak : Z-Levels
+
                 var comp = EnsureComp<TimedDespawnComponent>(_activeExplosion.VisualEnt);
                 comp.Lifetime = _cfg.GetCVar(CCVars.ExplosionPersistence);
                 _appearance.SetData(_activeExplosion.VisualEnt, ExplosionAppearanceData.Progress, int.MaxValue);
@@ -202,7 +205,13 @@ public sealed partial class ExplosionSystem
         float? fireStacks,
         float? temperature,
         float currentIntensity,
-        EntityUid? cause)
+        EntityUid? cause,
+        // Lambda-Tweak : Toxicology
+        float totalIntensity,
+        float slope,
+        float maxTileIntensity
+        // Lambda-Tweak : Toxicology
+        )
     {
         var size = grid.Comp.TileSize;
         var gridBox = new Box2(tile * size, (tile + 1) * size);
@@ -231,7 +240,7 @@ public sealed partial class ExplosionSystem
         // process those entities
         foreach (var (uid, xform) in list)
         {
-            ProcessEntity(uid, epicenter, damage, throwForce, id, xform, fireStacks, cause);
+            ProcessEntity(uid, epicenter, damage, throwForce, id, null, fireStacks, cause, slope, maxTileIntensity, currentIntensity, totalIntensity); // Lambda-Tweak : Toxicology
         }
 
         // heat the atmosphere
@@ -251,7 +260,7 @@ public sealed partial class ExplosionSystem
         foreach (var entity in _anchored)
         {
             processed.Add(entity);
-            ProcessEntity(entity, epicenter, damage, throwForce, id, null, fireStacks, cause);
+            ProcessEntity(entity, epicenter, damage, throwForce, id, null, fireStacks, cause, slope, maxTileIntensity, currentIntensity, totalIntensity); // Lambda-Tweak : Toxicology
             tileBlocked |= IsBlockingTurf(entity);
         }
         _anchored.Clear();
@@ -275,7 +284,7 @@ public sealed partial class ExplosionSystem
         {
             // Here we only throw, no dealing damage. Containers n such might drop their entities after being destroyed, but
             // they should handle their own damage pass-through, with their own damage reduction calculation.
-            ProcessEntity(uid, epicenter, null, throwForce, id, xform, null, cause);
+            ProcessEntity(uid, epicenter, null, throwForce, id, xform, null, cause, slope, maxTileIntensity, currentIntensity, totalIntensity); // Lambda-Tweak : Toxicology
         }
 
         return !tileBlocked;
@@ -312,7 +321,14 @@ public sealed partial class ExplosionSystem
         HashSet<EntityUid> processed,
         string id,
         float? fireStacks,
-        EntityUid? cause)
+        EntityUid? cause,
+        // Lambda-Tweak : Toxicology
+        float slope,
+        float maxTileIntensity,
+        float currentIntensity,
+        float totalIntensity
+        // Lambda-Tweak : Toxicology
+        )
     {
         var gridBox = Box2.FromDimensions(tile * DefaultTileSize, new Vector2(DefaultTileSize, DefaultTileSize));
         var worldBox = spaceMatrix.TransformBox(gridBox);
@@ -328,7 +344,7 @@ public sealed partial class ExplosionSystem
         foreach (var (uid, xform) in state.Item1)
         {
             processed.Add(uid);
-            ProcessEntity(uid, epicenter, damage, throwForce, id, xform, fireStacks, cause);
+            ProcessEntity(uid, epicenter, damage, throwForce, id, xform, fireStacks, cause, slope, maxTileIntensity, currentIntensity, totalIntensity); // Lambda-Tweak : Toxicology
         }
 
         if (throwForce <= 0)
@@ -342,7 +358,7 @@ public sealed partial class ExplosionSystem
 
         foreach (var (uid, xform) in list)
         {
-            ProcessEntity(uid, epicenter, null, throwForce, id, xform, fireStacks, cause);
+            ProcessEntity(uid, epicenter, null, throwForce, id, xform, fireStacks, cause, slope, maxTileIntensity, currentIntensity, totalIntensity); // Lambda-Tweak : Toxicology
         }
     }
 
@@ -441,8 +457,26 @@ public sealed partial class ExplosionSystem
         string id,
         TransformComponent? xform,
         float? fireStacksOnIgnite,
-        EntityUid? cause)
+        EntityUid? cause,
+        // Lambda-Tweak : Toxicology
+        float slope,
+        float maxTileIntensity,
+        float currentIntensity,
+        float totalIntensity
+        // Lambda-Tweak : Toxicology
+        )
     {
+        // Lambda-Tweak : Toxicology
+        var ev = new ExplosionPowerEvent(
+            epicenter,
+            slope,
+            maxTileIntensity,
+            currentIntensity,
+            totalIntensity
+            );
+
+        RaiseLocalEvent(uid, ref ev);
+        // Lambda-Tweak : Toxicology
         if (originalDamage is not null)
         {
             GetEntitiesToDamage(uid, originalDamage, id);
@@ -712,6 +746,19 @@ sealed class Explosion
 
     public readonly EntityUid? Cause;
 
+    // Lambda-Tweak : Toxicology
+    public readonly float TotalIntensity;
+    public readonly float Slope;
+    public readonly float MaxTileIntensity;
+    // Lambda-Tweak : Toxicology
+
+    // Lambda-Tweak : Z-Levels
+    private readonly EntityUid _mapUid;
+    private readonly bool _canLeakUp;
+    private readonly bool _canLeakDown;
+    private readonly Dictionary<int, ExplosionZLeak> _zLeaks = new();
+    // Lambda-Tweak : Z-Levels
+
     /// <summary>
     ///     Initialize a new instance for processing
     /// </summary>
@@ -726,12 +773,18 @@ sealed class Explosion
         float tileBreakScale,
         int maxTileBreak,
         bool canCreateVacuum,
+        // Lambda-Tweak : Toxicology
+        float totalIntensity,
+        float slope,
+        float maxTileIntensity,
+        // Lambda-Tweak : Toxicology
         IEntityManager entMan,
         EntityUid visualEnt,
         EntityUid? cause,
         SharedMapSystem mapSystem,
         DamageableSystem damageable,
-        EntityQuery<TileHistoryComponent> historyQuery)
+        EntityQuery<TileHistoryComponent> historyQuery,
+        int zDirection = 0) // Lambda-Tweak : Z-Levels
     {
         VisualEnt = visualEnt;
         Cause = cause;
@@ -747,6 +800,18 @@ sealed class Explosion
         _canCreateVacuum = canCreateVacuum;
         _entMan = entMan;
         _damageable = damageable;
+
+        // Lambda-Tweak : Toxicology
+        TotalIntensity = totalIntensity;
+        Slope = slope;
+        MaxTileIntensity = maxTileIntensity;
+        // Lambda-Tweak : Toxicology
+
+        // Lambda-Tweak : Z-Levels
+        _mapUid = mapSystem.GetMap(epicenter.MapId);
+        _canLeakUp = zDirection >= 0 && system.HasZLevel(_mapUid, 1);
+        _canLeakDown = zDirection <= 0 && system.HasZLevel(_mapUid, -1);
+        // Lambda-Tweak : Z-Levels
 
         if (spaceData != null)
         {
@@ -859,6 +924,34 @@ sealed class Explosion
         return false;
     }
 
+    // Lambda-Tweak : Z-Levels
+    private Vector2 GetCurrentTileWorldPos()
+    {
+        if (_currentGrid is { } grid)
+            return _system.GetGridTileWorldPos(grid.Owner, grid.Comp1, _currentEnumerator.Current);
+
+        return Vector2.Transform((_currentEnumerator.Current + new Vector2(0.5f, 0.5f)) * ExplosionSystem.DefaultTileSize, _spaceMatrix);
+    }
+    public void FlushZLeaks()
+    {
+        foreach (var (offset, leak) in _zLeaks)
+        {
+            _system.QueueZExplosion(Epicenter.MapId,
+                offset,
+                leak,
+                ExplosionType.ID,
+                Slope,
+                MaxTileIntensity,
+                Cause,
+                _tileBreakScale,
+                _maxTileBreak,
+                _canCreateVacuum);
+        }
+
+        _zLeaks.Clear();
+    }
+    // Lambda-Tweak : Z-Levels
+
     /// <summary>
     ///     Attempt to process (i.e., damage entities) some number of grid tiles.
     /// </summary>
@@ -888,6 +981,8 @@ sealed class Explosion
                     _tileUpdateDict[(currentGrid.Owner, currentGrid.Comp1)] = tileUpdateList;
                 }
 
+                var tilesBeforeDamage = tileUpdateList.Count; // Lambda-Tweak : Z-Levels
+
                 // damage entities on the tile. Also figures out whether there are any solid entities blocking the floor
                 // from being destroyed.
                 var canDamageFloor = _system.ExplodeTile(_currentLookup,
@@ -901,7 +996,13 @@ sealed class Explosion
                     ExplosionType.FireStacks,
                     ExplosionType.Temperature,
                     _currentIntensity,
-                    Cause);
+                    Cause,
+                    // Lambda-Tweak : Toxicology
+                    TotalIntensity,
+                    Slope,
+                    MaxTileIntensity
+                    // Lambda-Tweak : Toxicology
+                    );
 
                 // If the floor is not blocked by some dense object, damage the floor tiles.
                 if (canDamageFloor)
@@ -923,6 +1024,23 @@ sealed class Explosion
                         currentGrid.Comp2,
                         ref _currentChunk);
                 }
+
+                // Lambda-Tweak : Z-Levels
+                if (_canLeakUp || _canLeakDown)
+                {
+                    var floorDamaged = tileUpdateList.Count > tilesBeforeDamage;
+                    var holeHere = floorDamaged || _system.IsZHole(currentGrid.Owner, currentGrid.Comp1, _currentEnumerator.Current);
+
+                    _system.AccumulateZLeak(_zLeaks,
+                        _mapUid,
+                        GetCurrentTileWorldPos(),
+                        _currentIntensity,
+                        _canLeakUp,
+                        _canLeakDown,
+                        holeHere,
+                        _maxTileBreak > 0 && _tileBreakScale > 0f);
+                }
+                // Lambda-Tweak : Z-Levels
             }
             else
             {
@@ -937,7 +1055,27 @@ sealed class Explosion
                     ProcessedEntities,
                     ExplosionType.ID,
                     ExplosionType.FireStacks,
-                    Cause);
+                    Cause,
+                    // Lambda-Tweak : Toxicology
+                    Slope,
+                    MaxTileIntensity,
+                    _currentIntensity,
+                    TotalIntensity
+                    // Lambda-Tweak : Toxicology
+                    );
+
+                // Lambda-Tweak : Z-Levels
+                if (_canLeakUp || _canLeakDown)
+                {
+                    _system.AccumulateZLeak(_zLeaks,
+                        _mapUid,
+                        GetCurrentTileWorldPos(),
+                        _currentIntensity,
+                        _canLeakUp,
+                        _canLeakDown,
+                        true);
+                }
+                // Lambda-Tweak : Z-Levels
             }
 
             if (!MoveNext())
@@ -981,4 +1119,5 @@ public sealed class QueuedExplosion(ExplosionPrototype proto)
     public int MaxTileBreak;
     public bool CanCreateVacuum;
     public EntityUid? Cause; // The entity that exploded, for logging purposes.
+    public int ZDirection; // Lambda-Tweak : Z-Levels
 }

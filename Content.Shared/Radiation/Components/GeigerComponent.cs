@@ -52,6 +52,20 @@ public sealed partial class GeigerComponent : Component
         {GeigerDangerLevel.Extreme, new SoundPathSpecifier("/Audio/Items/Geiger/ext.ogg")}
     };
 
+    // Lambda-Tweak : RadiationUpdt
+    [ViewVariables(VVAccess.ReadOnly), AutoNetworkedField]
+    public float BetaRadiation;
+
+    [ViewVariables(VVAccess.ReadOnly), AutoNetworkedField]
+    public float GammaRadiation;
+
+    [ViewVariables(VVAccess.ReadOnly), AutoNetworkedField]
+    public GeigerDangerLevel BetaDangerLevel = GeigerDangerLevel.None;
+
+    [ViewVariables(VVAccess.ReadOnly), AutoNetworkedField]
+    public GeigerDangerLevel GammaDangerLevel = GeigerDangerLevel.None;
+    // Lambda-Tweak : RadiationUpdt
+
     /// <summary>
     ///     Current radiation level in rad per second.
     /// </summary>

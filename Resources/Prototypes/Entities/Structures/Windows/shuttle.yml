@@ -67,6 +67,11 @@
       sprite: Structures/Windows/cracks.rsi
   - type: StaticPrice
     price: 150
+  # Lambda-Tweak-start: Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.08
+    heatCapacity: 30000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: ShuttleWindow

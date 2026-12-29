@@ -66,6 +66,11 @@
       sprite: Structures/Windows/cracks.rsi
   - type: StaticPrice
     price: 132
+  # Lambda-Tweak-start: Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.1
+    heatCapacity: 18000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: [BaseDeltaPressureReinforcedPlasmaQuarter, BaseWindowStructureDirectional, BaseRCDResistant, StructureHealthBarrier]
@@ -111,6 +116,11 @@
             max: 1
   - type: StaticPrice
     price: 66
+  # Lambda-Tweak-start: Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.15
+    heatCapacity: 9000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: PlasmaReinforcedWindowDirectional
@@ -142,6 +152,11 @@
     trackAllDamage: true
     damageOverlay:
       sprite: Structures/Windows/cracks_directional_corner.rsi
+  # Lambda-Tweak-start: Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.18
+    heatCapacity: 6000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: ReinforcedPlasmaWindow
@@ -197,3 +212,8 @@
   - type: Construction
     graph: WindowDiagonal
     node: reinforcedPlasmaWindowDiagonal
+  # Lambda-Tweak-start: Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.1
+    heatCapacity: 18000
+  # Lambda-Tweak-end

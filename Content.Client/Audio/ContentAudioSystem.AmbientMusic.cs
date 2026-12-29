@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client._Lambda.Audio.Systems;
 using Content.Client.Gameplay;
 using Content.Shared.Audio;
 using Content.Shared.CCVar;
@@ -27,6 +28,7 @@ public sealed partial class ContentAudioSystem
     [Dependency] private IStateManager _state = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedEntityConditionsSystem _conditions = default!;
+    [Dependency] private NowPlayingClientSystem _nowPlaying = default!; // Lambda-Tweak : NowPlaying
 
     private readonly TimeSpan _minAmbienceTime = TimeSpan.FromSeconds(40);
     private readonly TimeSpan _maxAmbienceTime = TimeSpan.FromSeconds(100);
@@ -217,6 +219,13 @@ public sealed partial class ContentAudioSystem
         {
             FadeIn(_ambientMusicStream, strim.Value.Component, AmbientMusicFadeTime);
         }
+
+        // Lambda-Tweak : NowPlaying
+
+        if (_musicProto.ID == "Space")
+            _nowPlaying.ShowNowPlayingForPath(track);
+
+        // Lambda-Tweak : NowPlaying
 
         // Refresh the list
         if (tracks.Count == 0)

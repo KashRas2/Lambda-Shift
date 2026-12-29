@@ -1,0 +1,30 @@
+using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Popups;
+using Content.Shared.Whitelist;
+
+namespace Content.Shared._Lambda.CantShoot;
+
+public sealed partial class CantShootSystem : EntitySystem
+{
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<CantShootComponent, ShotAttemptedEvent>(OnShootAttempt);
+    }
+
+    private void OnShootAttempt(EntityUid uid, CantShootComponent component, ref ShotAttemptedEvent args)
+    {
+        if (_whitelist.IsWhitelistPass(component.Whitelist, args.Used))
+            return;
+
+        if (component.Popup != null)
+        {
+            _popup.PopupCursor(Loc.GetString(component.Popup, ("used", args.Used)), args.User);
+        }
+
+        args.Cancel();
+    }
+}

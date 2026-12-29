@@ -1,0 +1,12 @@
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: LambdaWashingMachineCircuitboard
+  name: washing machine board
+  description: A machine printed circuit board for an washing machine.
+  components:
+  - type: MachineBoard
+    prototype: LambdaWashingMachine
+    stackRequirements:
+      Manipulator: 1
+      Steel: 1
+      Cable: 1

@@ -76,5 +76,12 @@ public sealed partial class VoiceMaskComponent : Component
     /// </summary>
     [DataField]
     public LocId TitleText = "voice-mask-name-change-window";
-}
 
+    // Lambda-Tweak : Barks
+    [DataField]
+    public string BarkId = "Human1";
+
+    [DataField]
+    public float BarkPitch = 1f;
+    // Lambda-Tweak : Barks
+}

@@ -1,0 +1,112 @@
+- type: entity
+  abstract: true
+  id: ZLevelStairBase
+  parent: Stairs
+  components:
+  - type: Physics
+    bodyType: Static
+  - type: CEZLevelHighGround
+    heightCurve:
+    - 1.05
+    - 1.05
+    - 1.05
+    - 0.5
+    - 0.1
+    stick: true
+  - type: Fixtures
+    fixtures:
+      hard:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "1.6,0.4,1.7,0.5"
+        layer:
+          - SlipLayer
+        mask:
+          - ItemMask
+        density: 1000
+        hard: false
+      slowdown:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.5,-0.4,1.5,0.4"
+        layer:
+          - SlipLayer
+        mask:
+          - ItemMask
+        density: 1000
+        hard: false
+
+- type: entity
+  id: ZLevelStairs
+  parent: ZLevelStairBase
+  suffix: Steel
+
+- type: entity
+  id: ZLevelStairStage
+  parent: ZLevelStairBase
+  suffix: Steel, stage
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_stage_steel
+    drawdepth: FloorTiles
+
+- type: entity
+  id: ZLevelStairWhite
+  parent: ZLevelStairBase
+  suffix: White
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_white
+    drawdepth: FloorTiles
+
+- type: entity
+  id: ZLevelStairStageWhite
+  parent: ZLevelStairBase
+  suffix: White, stage
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_stage_white
+    drawdepth: FloorTiles
+
+- type: entity
+  id: ZLevelStairDark
+  parent: ZLevelStairBase
+  suffix: Dark
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_dark
+    drawdepth: FloorTiles
+
+- type: entity
+  id: ZLevelStairStageDark
+  parent: ZLevelStairBase
+  suffix: Dark, stage
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_stage_dark
+    drawdepth: FloorTiles
+
+- type: entity
+  id: ZLevelStairWood
+  parent: ZLevelStairBase
+  suffix: Wood
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_wood
+    drawdepth: FloorTiles
+
+- type: entity
+  id: ZLevelStairStageWood
+  parent: ZLevelStairBase
+  suffix: Wood, stage
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_stage_wood
+    drawdepth: FloorTiles

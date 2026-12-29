@@ -63,6 +63,11 @@
     price: 100
   - type: RadiationBlocker
     resistance: 2
+  # Lambda-Tweak-start: Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.2
+    heatCapacity: 9000
+  # Lambda-Tweak-end
 
 - type: entity
   id: PlasmaWindowDirectional
@@ -106,6 +111,11 @@
     price: 50
   - type: RadiationBlocker
     resistance: 1
+  # Lambda-Tweak-start: Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.28
+    heatCapacity: 4500
+  # Lambda-Tweak-end
 
 - type: entity
   parent: PlasmaWindowDirectional
@@ -137,6 +147,11 @@
     trackAllDamage: true
     damageOverlay:
       sprite: Structures/Windows/cracks_directional_corner.rsi
+  # Lambda-Tweak-start: Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.3
+    heatCapacity: 3000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: PlasmaWindow
@@ -191,3 +206,8 @@
   - type: Construction
     graph: WindowDiagonal
     node: plasmaWindowDiagonal
+  # Lambda-Tweak-start: Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.2
+    heatCapacity: 9000
+  # Lambda-Tweak-end

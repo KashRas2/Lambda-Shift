@@ -1,3 +1,4 @@
+using Content.Shared._Lambda.Fluids;
 using Content.Shared.Armor;
 using Content.Shared.Atmos;
 using Content.Shared.Chat;
@@ -70,6 +71,7 @@ public partial class InventorySystem
         SubscribeLocalEvent<InventoryComponent, BeforeEmoteEvent>(RelayInventoryEvent);
         SubscribeLocalEvent<InventoryComponent, StoodEvent>(RelayInventoryEvent);
         SubscribeLocalEvent<InventoryComponent, DownedEvent>(RelayInventoryEvent);
+        SubscribeLocalEvent<InventoryComponent, SpilledOnEvent>(RelayInventoryEvent); // Lambda-Tweak : Stains
 
         // by-ref events
         SubscribeLocalEvent<InventoryComponent, AccentGetEvent>(RefRelayInventoryEvent);
@@ -205,6 +207,14 @@ public sealed class InventoryRelayedEvent<TEvent> : EntityEventArgs
         Args = args;
         Owner = owner;
     }
+
+    // Lambda-Tweak : Stains
+    public InventoryRelayedEvent(TEvent args)
+    {
+        Args = args;
+        Owner = EntityUid.Invalid;
+    }
+    // Lambda-Tweak : Stains
 }
 
 public interface IClothingSlots

@@ -76,6 +76,11 @@
       - grilles
       - doors
       base: window
+  # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.06
+    heatCapacity: 35000
+  # Lambda-Tweak : Atmos-Updt
 
 - type: entity
   id: PlastitaniumWindowSquareBase

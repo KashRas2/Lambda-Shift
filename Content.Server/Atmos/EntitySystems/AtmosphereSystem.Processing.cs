@@ -89,6 +89,7 @@ namespace Content.Server.Atmos.EntitySystems
                 DebugTools.Assert(atmosphere.Tiles.GetValueOrDefault(tile.GridIndices) == tile);
                 UpdateAdjacentTiles(ent, tile, activate: true);
                 UpdateTileAir(ent, tile, volume);
+                UpdateZAtmosLinks(ent, tile); // Lambda-Tweak : Z-Levels
                 InvalidateVisuals(ent, tile);
 
                 if (number++ < InvalidCoordinatesLagCheckIterations)
@@ -142,7 +143,7 @@ namespace Content.Server.Atmos.EntitySystems
             foreach (var tile in atmos.PossiblyDisconnectedTiles)
             {
                 tile.TrimQueued = false;
-                if (!tile.NoGridTile)
+                if (!tile.NoGridTile || IsOpenAirCell(tile)) // Lambda-Tweak : Z-Levels
                     continue;
 
                 var connected = false;
@@ -177,6 +178,12 @@ namespace Content.Server.Atmos.EntitySystems
         {
             var idx = tile.GridIndices;
             bool mapAtmosphere;
+
+            // Lambda-Tweak : Z-Levels
+            var openAir = false;
+            var wasOpenAir = IsOpenAirCell(tile);
+            // Lambda-Tweak : Z-Levels
+
             if (_map.TryGetTile(ent.Comp3, idx, out var gTile) && !gTile.IsEmpty)
             {
                 var contentDef = (ContentTileDefinition) _tileDefinitionManager[gTile.TypeId];
@@ -184,22 +191,45 @@ namespace Content.Server.Atmos.EntitySystems
                 tile.ThermalConductivity = contentDef.ThermalConductivity;
                 tile.HeatCapacity = contentDef.HeatCapacity;
                 tile.NoGridTile = false;
+
+                // Lambda-Tweak : Z-Levels
+                if (mapAtmosphere && HasSupportBelow(ent.Owner, ent.Comp3, idx))
+                {
+                    mapAtmosphere = false;
+                    openAir = true;
+                }
+                // Lambda-Tweak : Z-Levels
             }
             else
             {
-                mapAtmosphere = true;
-                tile.ThermalConductivity =  0.5f;
-                tile.HeatCapacity = float.PositiveInfinity;
-
-                if (!tile.NoGridTile)
+                // Lambda-Tweak : Z-Levels
+                openAir = HasSupportBelow(ent.Owner, ent.Comp3, idx);
+                if (openAir)
                 {
+                    mapAtmosphere = false;
+                    tile.ThermalConductivity = 0.5f;
+                    tile.HeatCapacity = 1.0f;
                     tile.NoGridTile = true;
-
-                    // This tile just became a non-grid atmos tile.
-                    // It, or one of its neighbours, might now be completely disconnected from the grid.
-                    QueueTileTrim(ent.Comp1, tile);
                 }
+                else
+                {
+                    mapAtmosphere = true;
+                    tile.ThermalConductivity = 0.5f;
+                    tile.HeatCapacity = float.PositiveInfinity;
+
+                    if (!tile.NoGridTile || wasOpenAir)
+                    {
+                        tile.NoGridTile = true;
+
+                        // This tile just became a non-grid atmos tile.
+                        // It, or one of its neighbours, might now be completely disconnected from the grid.
+                        QueueTileTrim(ent.Comp1, tile);
+                    }
+                }
+                // Lambda-Tweak : Z-Levels
             }
+
+            SetOpenAir(tile, openAir); // Lambda-Tweak : Z-Levels
 
             UpdateAirtightData(ent.Owner, ent.Comp1, ent.Comp3, tile);
 

@@ -119,4 +119,9 @@ public sealed partial class GasPrototype : IPrototype
     /// </summary>
     [DataField]
     public bool IsOxidizer;
+
+    // Lambda-Tweak : Z-Levels
+    [DataField]
+    public float Density;
+    // Lambda-Tweak : Z-Levels
 }

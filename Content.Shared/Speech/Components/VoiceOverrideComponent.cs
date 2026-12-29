@@ -1,3 +1,4 @@
+using Content.Shared._Lambda.SpeechBarks;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
@@ -32,4 +33,9 @@ public sealed partial class VoiceOverrideComponent : Component
     /// </summary>
     [DataField]
     public bool Enabled = true;
+
+    // Lambda-Tweak : Barks
+    [DataField]
+    public BarkData? Bark;
+    // Lambda-Tweak : Barks
 }

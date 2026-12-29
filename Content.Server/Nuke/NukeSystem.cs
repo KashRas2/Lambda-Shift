@@ -1,3 +1,4 @@
+using Content.Server._Lambda.Audio.Systems;
 using Content.Server.Chat.Systems;
 using Content.Server.Explosion.EntitySystems;
 using Content.Server.Popups;
@@ -44,6 +45,7 @@ public sealed partial class NukeSystem : EntitySystem
     [Dependency] private AppearanceSystem _appearance = default!;
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private NowPlayingServerSystem _nowPlay = default!; // Lambda-Tweak : NowPlaying
 
     /// <summary>
     ///     Used to calculate when the nuke song should start playing for maximum kino with the nuke sfx
@@ -328,6 +330,8 @@ public sealed partial class NukeSystem : EntitySystem
         {
             _sound.DispatchStationEventMusic(uid, _selectedNukeSong, StationEventMusicType.Nuke);
             nuke.PlayedNukeSong = true;
+
+            _nowPlay.NotifyNowPlaying(uid, _selectedNukeSong, nuke.NukeSongNotifyRadius); // Lambda-Tweak : NowPlaying
         }
 
         // play alert sound if time is running out
@@ -689,4 +693,3 @@ public sealed class NukeDisarmSuccessEvent : EntityEventArgs
 {
 
 }
-

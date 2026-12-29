@@ -1,3 +1,4 @@
+using Content.Server._Lambda.Radiation.Systems;
 using Content.Server.Radiation.Components;
 using Content.Shared.Radiation.Components;
 using Content.Shared.Radiation.Events;
@@ -14,6 +15,7 @@ public sealed partial class RadiationSystem : SharedRadiationSystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedStackSystem _stack = default!;
     [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private ZLevelRadiationSystem _zRadiation = default!; // Lambda-Tweak : Z-Levels
 
     [Dependency] private EntityQuery<RadiationBlockingContainerComponent> _blockerQuery = default!;
     [Dependency] private EntityQuery<RadiationGridResistanceComponent> _resistanceQuery = default!;
