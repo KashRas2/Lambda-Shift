@@ -17,6 +17,19 @@
     state: blank
     drawdepth: Puddles
     color: "#FFFFFF00"
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      slipFixture:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        mask:
+        - ItemMask
+        layer:
+        - SlipLayer
+        hard: false
   - type: Splatter
   - type: Puddle
     solution: splatter
@@ -29,6 +42,7 @@
     solution: splatter
   - type: DrawableSolution
     solution: splatter
+  - type: StepTrigger
   - type: IgnoresFingerprints
   - type: Appearance
 
