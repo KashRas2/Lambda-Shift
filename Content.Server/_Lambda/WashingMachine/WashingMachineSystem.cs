@@ -1,9 +1,8 @@
 using System.Linq;
+using Content.Server._Lambda.Stains;
 using Content.Shared._Lambda.WashingMachine;
 using Content.Shared._Lambda.Stains.Components;
-using Content.Shared._Lambda.Stains.Systems;
 using Content.Shared.Chemistry;
-using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Damage;
@@ -21,9 +20,8 @@ namespace Content.Server._Lambda.WashingMachine;
 
 public sealed partial class WashingMachineSystem : SharedWashingMachineSystem
 {
-    [Dependency] private SharedSolutionContainerSystem _solution = default!;
     [Dependency] private SharedJitteringSystem _jitteringSystem = default!;
-    [Dependency] private SharedStainSystem _stains = default!;
+    [Dependency] private StainSystem _stains = default!;
     [Dependency] private ForensicsSystem _forensics = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -131,17 +129,14 @@ public sealed partial class WashingMachineSystem : SharedWashingMachineSystem
             items = storage.Contents.ContainedEntities.ToHashSet();
             foreach (var item in items)
             {
-                if (TryComp<StainableComponent>(item, out var stain)
-                && _solution.TryGetSolution(item, stain.SolutionName, out var sol))
-                {
-                    if (TryComp<ForensicsComponent>(uid, out var machineForensics))
-                    {
-                        machineForensics.DNAs.UnionWith(_forensics.GetSolutionsDNA(sol.Value.Comp.Solution));
-                    }
+                if (!TryComp<StainableComponent>(item, out var stain))
+                    continue;
 
-                    _solution.RemoveAllSolution(sol.Value);
-                    _stains.UpdateVisuals((item, stain));
-                }
+                if (TryComp<ForensicsComponent>(uid, out var machineForensics))
+                    machineForensics.DNAs.UnionWith(_forensics.GetSolutionsDNA(stain.Reagents));
+
+                _stains.Scrub(item);
+                _stains.CleanForensics(item, false, false, true, true);
             }
         }
 

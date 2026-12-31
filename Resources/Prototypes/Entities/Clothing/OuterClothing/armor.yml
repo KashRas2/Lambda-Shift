@@ -23,6 +23,10 @@
         Heat: 0.80
   - type: ExplosionResistance
     damageCoefficient: 0.90
+  # Lambda-Tweak : Stains
+  - type: Appearance
+  - type: Stainable
+  # Lambda-Tweak : Stains
 
 #Standard armor vest, allowed for security only
 - type: entity

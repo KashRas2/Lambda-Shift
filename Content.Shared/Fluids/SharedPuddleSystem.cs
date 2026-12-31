@@ -5,6 +5,7 @@ using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reaction;
 using Content.Shared.Chemistry.Reagent;
+using Content.Shared._Lambda.Splatter;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
@@ -124,6 +125,19 @@ public abstract partial class SharedPuddleSystem : EntitySystem
 
         if (args.Solution.Comp.Solution.Volume <= 0)
         {
+            // Lambda-Tweak : Splatter
+            if (HasComp<SplatterComponent>(entity))
+            {
+                _deletionQueue.Remove(entity);
+                UpdateSlip(entity, args.Solution.Comp.Solution);
+                UpdateSlow(entity, args.Solution.Comp.Solution);
+                UpdateEvaporation(entity, args.Solution.Comp.Solution);
+                UpdateAppearance((entity.Owner, entity.Comp));
+
+                return;
+            }
+            // Lambda-Tweak : Splatter
+
             _deletionQueue.Add(entity);
             return;
         }

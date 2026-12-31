@@ -1,4 +1,5 @@
 using Content.Shared.Audio;
+using Content.Shared._Lambda.Splatter;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Database;
 using Content.Shared.DoAfter;
@@ -189,8 +190,12 @@ public sealed partial class DrainSystem : EntitySystem
 
                     drainSolution.AddSolution(transferSolution, ProtoMan);
 
-                    if (puddleSolution.Volume <= 0)
+                    // Lambda-Tweak : Splatter
+                    if (puddleSolution.Volume <= 0 && !HasComp<SplatterComponent>(puddle))
+                    {
                         QueueDel(puddle);
+                    }
+                    // Lambda-Tweak : Splatter
                 }
             }
 

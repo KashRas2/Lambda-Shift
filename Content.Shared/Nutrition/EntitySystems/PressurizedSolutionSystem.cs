@@ -1,5 +1,6 @@
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared._Lambda.Splatter;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Throwing;
@@ -174,6 +175,11 @@ public sealed partial class PressurizedSolutionSystem : EntitySystem
 
         // Get the spray solution from the container
         var solution = _solutionContainer.SplitSolution(soln.Value, interactions.Volume);
+
+        // Lambda-Tweak : Splatter
+        var sprayed = new PressurizedSolutionSprayedEvent(entity.Owner, target, solution);
+        RaiseLocalEvent(entity.Owner, ref sprayed);
+        // Lambda-Tweak : Splatter
 
         // Spray the solution onto the ground and anyone nearby
         var coordinates = Transform(entity).Coordinates;

@@ -1,37 +1,46 @@
-﻿using Content.Shared.DoAfter;
+using Content.Shared.Chemistry.Components;
 using Content.Shared.FixedPoint;
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._Lambda.Stains.Components;
 
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class StainableComponent : Component
 {
     [DataField]
-    public string SolutionName = "stain";
+    public FixedPoint2 MaxVolume = 10;
 
-    [DataField]
-    public FixedPoint2 MaxStainVolume = FixedPoint2.New(5);
+    [ViewVariables, AutoNetworkedField]
+    public Color Color = Color.Transparent;
 
-    [DataField]
-    public FixedPoint2 SpillTransferAmount = 0.5f;
+    [ViewVariables, AutoNetworkedField]
+    public float Intensity;
 
-    [DataField]
-    public float WringDoAfterDuration = 15f;
+    [ViewVariables, AutoNetworkedField]
+    public float Blood;
 
-    [DataField]
-    public Dictionary<string, List<PrototypeLayerData>> ClothingVisuals = new();
-
-    [DataField]
-    public Dictionary<string, List<PrototypeLayerData>> ItemVisuals = new();
-
-    [DataField]
-    public List<PrototypeLayerData> IconVisuals = new();
+    [ViewVariables, AutoNetworkedField]
+    public float Residue;
 
     [ViewVariables]
-    public HashSet<int> RevealedLayers = new();
+    public FixedPoint2 ResidueVolume;
+
+    [ViewVariables]
+    public HashSet<string> ResidueDna = new();
+
+    [ViewVariables]
+    public Solution Reagents = new();
+
+    [ViewVariables]
+    public TimeSpan NextFlick;
 }
 
 [Serializable, NetSerializable]
-public sealed partial class WringStainDoAfterEvent : SimpleDoAfterEvent;
+public enum StainRegion : byte
+{
+    Body,
+    Hands,
+    Feet,
+    Head,
+}

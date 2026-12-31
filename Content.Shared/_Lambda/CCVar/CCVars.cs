@@ -5,6 +5,14 @@ namespace Content.Shared._Lambda.CCVar;
 [CVarDefs]
 public sealed class LCCVars
 {
+    #region Splatter
+    public static readonly CVarDef<int> SplatterParticleQuality =
+        CVarDef.Create("splatter.particle_quality", 3, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<int> SplatterParticleGlobalBudget =
+        CVarDef.Create("splatter.particle_global_budget", 0, CVar.CLIENTONLY | CVar.ARCHIVE);
+    #endregion
+
     #region Barks
     public static readonly CVarDef<bool> BarksEnabled =
         CVarDef.Create("barks.enabled", true, CVar.SERVER | CVar.REPLICATED | CVar.ARCHIVE);

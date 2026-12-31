@@ -70,3 +70,4 @@
           Quantity: 5
     - type: DrainableSolution
       solution: tank
+    - type: Shower

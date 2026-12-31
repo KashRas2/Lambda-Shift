@@ -1,6 +1,7 @@
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
+using Content.Shared._Lambda.Stains;
 using JetBrains.Annotations;
 using Robust.Shared.Prototypes;
 
@@ -13,6 +14,14 @@ public sealed partial class ReactiveSystem : EntitySystem
     // TODO: Someone add documentation, I beg you
     public void DoEntityReaction(EntityUid uid, Solution solution, ReactionMethod method)
     {
+        // Lambda-Tweak : Stains
+        if (method == ReactionMethod.Touch)
+        {
+            var touched = new ReagentTouchedEvent(uid, solution);
+            RaiseLocalEvent(ref touched);
+        }
+        // Lambda-Tweak : Stains
+
         foreach (var reagent in solution.Contents.ToArray())
         {
             ReactionEntity(uid, method, reagent);

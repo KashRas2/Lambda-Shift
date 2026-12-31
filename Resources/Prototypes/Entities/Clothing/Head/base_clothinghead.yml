@@ -22,6 +22,12 @@
     tags:
     - ClothMade
     - WhitelistChameleon
+  # Lambda-Tweak : Stains
+  - type: Appearance
+  - type: Stainable
+  - type: StainCover
+    slots: [mask]
+  # Lambda-Tweak : Stains
 
 - type: entity
   abstract: true
@@ -76,6 +82,7 @@
     lightMask: ConeSingle
     autoRot: true
     netsync: false
+  # Lambda-Tweak : Stains
   - type: Appearance
   - type: HandheldLight
     addPrefix: true

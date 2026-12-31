@@ -12,6 +12,7 @@ using Content.Shared.Fluids;
 using Content.Shared.Fluids.Components;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Inventory;
+using Content.Shared.Item;
 using Content.Shared.Maps;
 using Content.Shared.Popups;
 using Content.Shared.Slippery;
@@ -548,15 +549,15 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
                     $"{ToPrettyString(user.Value):user} threw {ToPrettyString(entity):entity} which splashed a solution {SharedSolutionContainerSystem.ToPrettyString(spilled):solution} onto {ToPrettyString(owner):target}");
             }
 
-            targets.Add(owner);
-            Reactive.DoEntityReaction(owner, splitSolution, ReactionMethod.Touch);
-
             // Lambda-Tweak : Stains
             if (splitSolution.Volume > 0)
             {
                 RaiseLocalEvent(owner, new SpilledOnEvent(entity, splitSolution.Clone()));
             }
             // Lambda-Tweak : Stains
+
+            targets.Add(owner);
+            Reactive.DoEntityReaction(owner, splitSolution, ReactionMethod.Touch);
 
             Popups.PopupEntity(Loc.GetString("spill-land-spilled-on-other",
                     ("spillable", entity),

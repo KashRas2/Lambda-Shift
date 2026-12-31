@@ -42,6 +42,9 @@
   - type: Sprite
     drawdepth: Items
     noRot: false
+  # Lambda-Tweak : Stains
+  - type: Stainable
+  # Lambda-Tweak : Stains
   - type: Pullable
   - type: DamageExaminable
   - type: Rotatable

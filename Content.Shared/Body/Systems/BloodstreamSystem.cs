@@ -1,4 +1,5 @@
 using Content.Shared._Lambda.Fluids;
+using Content.Shared._Lambda.Bloodstream;
 using Content.Shared.Alert;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Events;
@@ -217,6 +218,14 @@ public sealed partial class BloodstreamSystem : EntitySystem
 
         if (bloodloss.Empty)
             return;
+
+        // Lambda-Tweak : Splatter
+        if (args.Origin is { } origin)
+        {
+            var hit = new BleedingHitEvent(bloodloss.GetTotal().Float(), damage.GetTotal().Float(), origin);
+            RaiseLocalEvent(ent, ref hit);
+        }
+        // Lambda-Tweak : Splatter
 
         // Does the calculation of how much bleed rate should be added/removed, then applies it
         var oldBleedAmount = ent.Comp.BleedAmount;

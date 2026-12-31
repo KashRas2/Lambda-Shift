@@ -1,4 +1,5 @@
 using Content.Client.IconSmoothing;
+using Content.Shared._Lambda.Splatter;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Fluids;
 using Content.Shared.Fluids.Components;
@@ -15,6 +16,11 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
     [SubscribeLocalEvent]
     private void OnPuddleAppearance(EntityUid uid, PuddleComponent component, ref AppearanceChangeEvent args)
     {
+        // Lambda-Tweak : Splatter
+        if (HasComp<SplatterComponent>(uid))
+            return;
+        // Lambda-Tweak : Splatter
+
         if (args.Sprite == null)
             return;
 

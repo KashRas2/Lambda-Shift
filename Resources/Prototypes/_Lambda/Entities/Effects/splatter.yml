@@ -1,0 +1,50 @@
+- type: entity
+  id: Splatter
+  name: liquid splatter
+  categories: [ HideSpawnMenu ]
+  save: false
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Clickable
+    bounds:
+      all: "-0.5,-0.5,0.5,0.5"
+  - type: Sprite
+    sprite: _Lambda/Effects/splatter.rsi
+    state: blank
+    drawdepth: Puddles
+    color: "#FFFFFF00"
+  - type: Splatter
+  - type: Puddle
+    solution: splatter
+  - type: Solution
+    id: splatter
+    solution:
+      maxVol: 40
+      canReact: false
+  - type: ExaminableSolution
+    solution: splatter
+  - type: DrawableSolution
+    solution: splatter
+  - type: IgnoresFingerprints
+  - type: Appearance
+
+- type: entity
+  id: WallSplatter
+  name: wall splatter
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    noRot: true
+  - type: Clickable
+  - type: WallSplatter
+  - type: Solution
+    id: splatter
+    solution:
+      maxVol: 40
+      canReact: false
+  - type: ExaminableSolution
+    solution: splatter
