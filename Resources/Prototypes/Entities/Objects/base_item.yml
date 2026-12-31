@@ -42,14 +42,12 @@
   - type: Sprite
     drawdepth: Items
     noRot: false
-  # Lambda-Tweak : Stains
-  - type: Stainable
-  # Lambda-Tweak : Stains
   - type: Pullable
   - type: DamageExaminable
   - type: Rotatable
     increment: 30
   - type: CEZPhysics # Lambda-Tweak : Z-Levels
+  - type: Stainable # Lambda-Tweak : Stains
 
 - type: entity
   abstract: true

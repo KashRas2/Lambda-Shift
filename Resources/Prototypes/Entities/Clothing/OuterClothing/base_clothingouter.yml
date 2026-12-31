@@ -8,7 +8,7 @@
     - outerClothing
   - type: Sprite
     state: icon
-  - type: Stainable
+  - type: Stainable # Lambda-Tweak : Stains
 
 - type: entity
   abstract: true
