@@ -2,6 +2,7 @@ using Content.Client.Humanoid;
 using Content.Client.Message;
 using Content.Client.Players.PlayTimeTracking;
 using Content.Client.Sprite;
+using Content.Shared._Lambda.CCVar;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Content.Shared.Humanoid;
@@ -225,6 +226,18 @@ namespace Content.Client.Lobby.UI
 
             #endregion
 
+            // Lambda-Tweak : Barks
+            #region Voice
+
+            if (configurationManager.GetCVar(LCCVars.BarksEnabled))
+            {
+                BarksContainer.Visible = true;
+                InitializeBarks();
+            }
+
+            #endregion
+            // Lambda-Tweak : Barks
+
             #region SpawnPriority
 
             foreach (var value in Enum.GetValues<SpawnPriorityPreference>())
@@ -386,6 +399,7 @@ namespace Content.Client.Lobby.UI
             UpdateEyePickers();
             UpdateSaveButton();
             UpdateMarkings();
+            UpdateBarkVoicesControls(); // Lambda-Tweak : Barks
 
             RefreshAntags();
             RefreshJobs();

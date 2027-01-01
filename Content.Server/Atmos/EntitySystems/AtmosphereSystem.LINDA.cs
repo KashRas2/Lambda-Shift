@@ -24,14 +24,7 @@ namespace Content.Server.Atmos.EntitySystems
                 Archive(tile, fireCount);
 
             tile.CurrentCycle = fireCount;
-            var adjacentTileLength = 0;
-
-            for (var i = 0; i < Atmospherics.Directions; i++)
-            {
-                var direction = (AtmosDirection) (1 << i);
-                if(tile.AdjacentBits.IsFlagSet(direction))
-                    adjacentTileLength++;
-            }
+            var adjacentTileLength = CountAdjacentWithZ(tile); // Lambda-Tweak : Z-Levels
 
             for(var i = 0; i < Atmospherics.Directions; i++)
             {
@@ -78,31 +71,31 @@ namespace Content.Server.Atmos.EntitySystems
                     shouldShareAir = true;
                 }
 
+                // Lambda-Tweak : Atmos-Updt
                 if (shouldShareAir)
                 {
                     var difference = Share(tile, enemyTile, adjacentTileLength);
 
-                    // Monstermos already handles this, so let's not handle it ourselves.
-                    if (!MonstermosEqualization)
+                    if (difference >= 0)
                     {
-                        if (difference >= 0)
-                        {
-                            ConsiderPressureDifference(gridAtmosphere, tile, direction, difference);
-                        }
-                        else
-                        {
-                            ConsiderPressureDifference(gridAtmosphere, enemyTile, i.ToOppositeDir(), -difference);
-                        }
+                        ConsiderPressureDifference(gridAtmosphere, tile, direction, difference);
+                    }
+                    else
+                    {
+                        ConsiderPressureDifference(gridAtmosphere, enemyTile, i.ToOppositeDir(), -difference);
                     }
 
                     LastShareCheck(tile);
                 }
+                // Lambda-Tweak : Atmos-Updt
             }
 
-            if(tile.Air != null)
+            if (tile.Air != null)
                 React(tile.Air, tile);
 
             InvalidateVisuals(ent, tile);
+
+            ShareZLevelAtmos(ent, tile, adjacentTileLength); // Lambda-Tweak : Z-Levels
 
             var remove = true;
 
@@ -157,6 +150,11 @@ namespace Content.Server.Atmos.EntitySystems
         {
             if (tile.Air == null || tile.Excited)
                 return;
+
+            // Lambda-Tweak : Z-Levels
+            if (tile.GridIndex != gridAtmosphere.Owner)
+                    return;
+            // Lambda-Tweak : Z-Levels
 
             tile.Excited = true;
             gridAtmosphere.ActiveTiles.Add(tile);

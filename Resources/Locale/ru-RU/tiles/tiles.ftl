@@ -1,4 +1,4 @@
-tiles-space = космос
+tiles-space = пустота
 tiles-plating = покрытие
 tiles-rcd-plating = РСУ покрытие
 tiles-lattice = решётка

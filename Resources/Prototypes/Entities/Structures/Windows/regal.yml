@@ -59,3 +59,8 @@
       - grilles
       - doors
       base: window
+  # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.35
+    heatCapacity: 8000
+  # Lambda-Tweak : Atmos-Updt

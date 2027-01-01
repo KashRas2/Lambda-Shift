@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._Lambda.Splatter;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.FixedPoint;
@@ -349,6 +350,14 @@ public abstract partial class SharedAbsorbentSystem : EntitySystem
                 isRemoved = true;
             }
         }
+
+        // Lambda-Tweak : Splatter
+        if (HasComp<SplatterComponent>(target))
+        {
+            var cleaned = new SplatterCleanedEvent(target, puddleSplit.Volume, puddleSolution.Volume);
+            RaiseLocalEvent(ref cleaned);
+        }
+        // Lambda-Tweak : Splatter
 
         SolutionContainer.AddSolution(absorberSoln, puddleSplit);
 

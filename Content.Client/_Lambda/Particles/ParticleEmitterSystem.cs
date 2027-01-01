@@ -1,0 +1,27 @@
+﻿using Content.Shared._Lambda.Particles;
+
+namespace Content.Client._Lambda.Particles;
+
+/// <summary>
+/// Spawns a particle effect on this client when an entity with
+/// <see cref="SplatterParticleEmitterComponent"/> enters the local view (MapInitEvent).
+/// </summary>
+public sealed partial class ParticleEmitterSystem : EntitySystem
+{
+    [Dependency] private ParticleSystem _particles = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+
+    [SubscribeLocalEvent]
+    private void OnStartup(Entity<SplatterParticleEmitterComponent> ent, ref ComponentStartup args)
+    {
+        var coords = _transform.GetMapCoordinates(ent.Owner);
+        var emitter = _particles.SpawnEffect(ent.Comp.Effect, coords, ent.Owner, ent.Comp.ColorOverride);
+        if (emitter == null)
+            return;
+
+        if (ent.Comp.Intensity != 1f)
+        {
+            emitter.Intensity = ent.Comp.Intensity;
+        }
+    }
+}

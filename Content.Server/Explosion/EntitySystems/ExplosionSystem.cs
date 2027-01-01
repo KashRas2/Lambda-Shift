@@ -284,7 +284,8 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         float tileBreakScale = 1f,
         int maxTileBreak = int.MaxValue,
         bool canCreateVacuum = true,
-        bool addLog = true)
+        bool addLog = true,
+        int zDirection = 0) // Lambda-Tweak : Z-Levels
     {
         if (totalIntensity <= 0 || slope <= 0)
             return;
@@ -305,6 +306,11 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             if (queued.Proto.ID != type.ID || queued.Epicenter.MapId != epicenter.MapId)
                 continue;
 
+            // Lambda-Tweak : Z-Levels
+            if (queued.ZDirection != zDirection)
+                continue;
+            // Lambda-Tweak : Z-Levels
+
             var dst2 = queued.Proto.MaxCombineDistance * queued.Proto.MaxCombineDistance;
             var direction = queued.Epicenter.Position - epicenter.Position;
             if (direction.LengthSquared() > dst2)
@@ -324,7 +330,8 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             TileBreakScale = tileBreakScale,
             MaxTileBreak = maxTileBreak,
             CanCreateVacuum = canCreateVacuum,
-            Cause = cause
+            Cause = cause,
+            ZDirection = zDirection // Lambda-Tweak : Z-Levels
         };
         _explosionQueue.Enqueue(boom);
         _queuedExplosions.Add(boom);
@@ -396,12 +403,18 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             queued.TileBreakScale,
             queued.MaxTileBreak,
             queued.CanCreateVacuum,
+            // Lambda-Tweak : Toxicology
+            queued.TotalIntensity,
+            queued.Slope,
+            queued.MaxTileIntensity,
+            // Lambda-Tweak : Toxicology
             EntityManager,
             visualEnt,
             queued.Cause,
             _map,
             _damageableSystem,
-            _tileHistoryQuery);
+            _tileHistoryQuery,
+            queued.ZDirection); // Lambda-Tweak : Z-Levels
     }
 
     private void CameraShake(float range, MapCoordinates epicenter, float totalIntensity)

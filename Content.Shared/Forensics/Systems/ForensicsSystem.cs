@@ -220,6 +220,15 @@ public sealed partial class ForensicsSystem : EntitySystem
     /// <returns>True if the target can be cleaned and has some sort of DNA or fingerprints / fibers and false otherwise.</returns>
     public bool TryStartCleaning(Entity<CleansForensicsComponent> cleanForensicsEntity, EntityUid user, EntityUid target)
     {
+        // Lambda-Tweak : Stains
+        var cleanable = new ForensicsCleanableEvent();
+        RaiseLocalEvent(target, ref cleanable);
+        if (cleanable.Cleanable)
+        {
+            EnsureComp<ForensicsComponent>(target);
+        }
+        // Lambda-Tweak : Stains
+
         if (!_forensicsQuery.TryComp(target, out var forensicsComp))
         {
             _popupSystem.PopupEntity(Loc.GetString("forensics-cleaning-cannot-clean", ("target", Identity.Entity(target, EntityManager))), user, user, PopupType.MediumCaution);
@@ -229,7 +238,7 @@ public sealed partial class ForensicsSystem : EntitySystem
         var totalPrintsAndFibers = forensicsComp.Fingerprints.Count + forensicsComp.Fibers.Count;
         var hasRemovableDNA = forensicsComp.DNAs.Count > 0 && forensicsComp.CanDnaBeCleaned;
 
-        if (hasRemovableDNA || totalPrintsAndFibers > 0)
+        if (hasRemovableDNA || totalPrintsAndFibers > 0 || cleanable.Cleanable) // Lambda-Tweak : Stains
         {
             var cleanDelay = cleanForensicsEntity.Comp.CleanDelay;
             var doAfterArgs = new DoAfterArgs(EntityManager, user, cleanDelay, new CleanForensicsDoAfterEvent(), cleanForensicsEntity, target: target, used: cleanForensicsEntity)

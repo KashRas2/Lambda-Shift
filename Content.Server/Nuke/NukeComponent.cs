@@ -68,6 +68,10 @@ namespace Content.Server.Nuke
         /// </summary>
         public int LastPlayedKeypadSemitones = 0;
 
+        // Lambda-Tweak : NowPlaying
+        public float NukeSongNotifyRadius = 150f;
+        // Lambda-Tweak : NowPlaying
+
         [DataField("keypadPressSound")]
         public SoundSpecifier KeypadPressSound = new SoundPathSpecifier("/Audio/Machines/Nuke/general_beep.ogg");
 

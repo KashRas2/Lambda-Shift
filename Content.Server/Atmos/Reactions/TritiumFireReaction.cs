@@ -1,4 +1,5 @@
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.NodeContainer.NodeGroups;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Reactions;
 using JetBrains.Annotations;
@@ -42,7 +43,20 @@ namespace Content.Server.Atmos.Reactions
             {
                 energyReleased += (Atmospherics.FireHydrogenEnergyReleased * burnedFuel);
 
-                // TODO ATMOS Radiation pulse here!
+                // Lambda-Tweak : Tritium-Radiation
+                if (location != null)
+                {
+                    IoCManager.Resolve<IEntitySystemManager>()
+                        .GetEntitySystem<TritiumFireRadiationSystem>()
+                        .Pulse(location.GridIndex, location.GridIndices, burnedFuel);
+                }
+                else if (holder is PipeNet pipeNet)
+                {
+                    IoCManager.Resolve<IEntitySystemManager>()
+                        .GetEntitySystem<TritiumFireRadiationSystem>()
+                        .PulsePipeNet(pipeNet, burnedFuel);
+                }
+                // Lambda-Tweak : Tritium-Radiation
 
                 // Conservation of mass is important.
                 mixture.AdjustMoles(Gas.WaterVapor, burnedFuel);

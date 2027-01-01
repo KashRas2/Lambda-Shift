@@ -1,0 +1,6 @@
+- type: soundCollection
+  id: LambdaShowerMid
+  files:
+  - /Audio/_Lambda/Effects/shower_mid1.ogg
+  - /Audio/_Lambda/Effects/shower_mid2.ogg
+  - /Audio/_Lambda/Effects/shower_mid3.ogg

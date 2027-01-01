@@ -1,0 +1,11 @@
+- type: entity
+  parent: FlashlightLantern
+  id: FlashlightUV
+  name: UV flashlight
+  description: Reveals biological residue under ultraviolet light.
+  components:
+  - type: UvLight
+  - type: PointLight
+    radius: 4
+    energy: 1.2
+    color: "#8E5CFF"

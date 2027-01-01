@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._Lambda.Splatter;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
@@ -71,9 +72,17 @@ public abstract partial class SharedPuddleSystem
             if (puddleSolution.Volume == FixedPoint2.Zero)
             {
                 // Spawn a *sparkle*
-                if (_net.IsServer) // TODO: Change this once we have entity spawn prediction V2
+                // Lambda-Tweak : Splatter
+                if (_net.IsServer && !HasComp<SplatterComponent>(uid)) // TODO: Change this once we have entity spawn prediction V2
+                {
                     SpawnAttachedTo(evaporation.EvaporationEffect, Transform(uid).Coordinates);
-                QueueDel(uid);
+                }
+
+                if (!HasComp<SplatterComponent>(uid))
+                {
+                    QueueDel(uid);
+                }
+                // Lambda-Tweak : Splatter
             }
 
             _solutionContainerSystem.UpdateChemicals(puddle.Solution.Value);

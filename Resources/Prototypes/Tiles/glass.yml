@@ -6,6 +6,7 @@
   footstepSounds:
     collection: FootstepTile
   itemDrop: SheetGlass1
+  transparent: true # Lambda-Tweak : Z-Levels
 
 - type: tile
   id: FloorRGlass
@@ -15,6 +16,7 @@
   footstepSounds:
     collection: FootstepTile
   itemDrop: SheetRGlass1
+  transparent: true # Lambda-Tweak : Z-Levels
 
 - type: tile
   id: FloorGlassPlasma
@@ -24,6 +26,7 @@
   footstepSounds:
     collection: FootstepTile
   itemDrop: SheetPlasma1
+  transparent: true # Lambda-Tweak : Z-Levels
 
 - type: tile
   id: FloorGlassUranium
@@ -33,6 +36,7 @@
   footstepSounds:
     collection: FootstepTile
   itemDrop: SheetUranium1
+  transparent: true # Lambda-Tweak : Z-Levels
 
 - type: tile
   id: FloorGlassPlastitanium
@@ -42,3 +46,4 @@
   footstepSounds:
     collection: FootstepTile
   itemDrop: SheetPlasma1
+  transparent: true # Lambda-Tweak : Z-Levels

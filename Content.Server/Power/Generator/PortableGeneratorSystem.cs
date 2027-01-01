@@ -1,7 +1,11 @@
+using Content.Server._Lambda.Power.Generator;
+using Content.Server.Atmos.EntitySystems;
+using Content.Shared.Atmos;
 using Content.Server.DoAfter;
 using Content.Server.Popups;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
+using Content.Shared._Lambda.Power.Generator;
 using Content.Shared.DoAfter;
 using Content.Shared.Power.Generator;
 using Content.Shared.Verbs;
@@ -27,6 +31,8 @@ public sealed partial class PortableGeneratorSystem : SharedPortableGeneratorSys
     [Dependency] private GeneratorSystem _generator = default!;
     [Dependency] private PowerSwitchableSystem _switchable = default!;
     [Dependency] private ActiveGeneratorRevvingSystem _revving = default!;
+    [Dependency] private GeneratorOverheatSystem _overheat = default!; //Lambda-Tweak : PACMAN-updt
+    [Dependency] private AtmosphereSystem _atmosphere = default!; // Lambda-Tweak : PACMAN-updt
 
     public override void Initialize()
     {
@@ -102,6 +108,18 @@ public sealed partial class PortableGeneratorSystem : SharedPortableGeneratorSys
             args.Started = true;
     }
 
+    // Lambda-Tweak : PACMAN-updt
+    private bool AtmosHasOxygen(EntityUid uid)
+    {
+        var env = _atmosphere.GetContainingMixture(uid, false, true);
+
+        if (env != null && env.GetMoles(Gas.Oxygen) > 0)
+            return true;
+
+        return false;
+    }
+    // Lambda-Tweak : PACMAN-updt
+
     private void GeneratorTugged(EntityUid uid, PortableGeneratorComponent component, EntityUid? user, out bool repeat)
     {
         repeat = false;
@@ -113,11 +131,12 @@ public sealed partial class PortableGeneratorSystem : SharedPortableGeneratorSys
 
         var empty = _generator.GetFuel(uid) == 0;
         var clogged = _generator.GetIsClogged(uid);
+        var atmos = AtmosHasOxygen(uid);
 
         var sound = empty ? component.StartSoundEmpty : component.StartSound;
         _audio.PlayPvs(sound, uid);
 
-        if (!clogged && !empty && _random.Prob(component.StartChance))
+        if (!clogged && !empty && atmos && _random.Prob(component.StartChance)) // Lambda-Tweak : PACMAN-updt.
         {
             _generator.SetFuelGeneratorOn(uid, true, fuelGenerator);
 
@@ -219,9 +238,15 @@ public sealed partial class PortableGeneratorSystem : SharedPortableGeneratorSys
         if (powerSupplier.Net is { IsConnectedNetwork: true } net)
             networkStats = (net.NetworkNode.LastCombinedLoad, net.NetworkNode.LastCombinedSupply);
 
+        // Lambda-Tweak : PACMAN-updt
+        float? temperature = null;
+        if (TryComp<GeneratorOverheatComponent>(uid, out var overheat))
+            temperature = _overheat.GetTemperatureCelsius(overheat);
+        // Lambda-Tweak : PACMAN-updt
+
         _uiSystem.SetUiState(
             uid,
             GeneratorComponentUiKey.Key,
-            new PortableGeneratorComponentBuiState(fuelComp, fuel, clogged, networkStats));
+            new PortableGeneratorComponentBuiState(fuelComp, fuel, clogged, networkStats, temperature)); // Lambda-Tweak : PACMAN-updt
     }
 }

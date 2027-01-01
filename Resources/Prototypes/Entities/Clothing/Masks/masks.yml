@@ -19,6 +19,10 @@
     layers:
       Snout: Mask
     hideOnToggle: true
+  # Lambda-Tweak : Stains
+  - type: Appearance
+  - type: Stainable
+  # Lambda-Tweak : Stains
 
 - type: entity
   parent: [ClothingMaskGas, BaseSecurityContraband]

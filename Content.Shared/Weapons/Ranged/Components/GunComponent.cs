@@ -263,6 +263,17 @@ public sealed partial class GunComponent : Component
     /// </summary>
     [DataField]
     public Vector2 DefaultDirection = new Vector2(0, -1);
+
+    // Lambda-Tweak : Gun Shoot Effect
+    [DataField]
+    public bool ShowGunEffect = true;
+
+    [DataField, AutoNetworkedField]
+    public float GunEffectScale = 0.8f;
+
+    [DataField, AutoNetworkedField]
+    public int EffectAngle = 0;
+    // Lambda-Tweak : Gun Shoot Effect
 }
 
 [Flags]

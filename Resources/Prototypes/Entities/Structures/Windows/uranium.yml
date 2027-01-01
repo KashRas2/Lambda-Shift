@@ -63,6 +63,12 @@
     price: 200
   - type: RadiationBlocker
     resistance: 3
+  # Lambda-Tweak-start: Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.3
+    heatCapacity: 12000
+  # Lambda-Tweak-end
+
 
 - type: entity
   parent: [BaseDeltaPressurePlasmaQuarter, BaseWindowStructureDirectional, BaseRCDResistant, StructureHealthBarrierWeak]
@@ -105,6 +111,12 @@
     price: 100
   - type: RadiationBlocker
     resistance: 1.5
+  # Lambda-Tweak-start: Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.38
+    heatCapacity: 6000
+  # Lambda-Tweak-end
+
 
 - type: entity
   parent: UraniumWindowDirectional
@@ -136,6 +148,12 @@
     trackAllDamage: true
     damageOverlay:
       sprite: Structures/Windows/cracks_directional_corner.rsi
+  # Lambda-Tweak-start: Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.4
+    heatCapacity: 4000
+  # Lambda-Tweak-end
+
 
 - type: entity
   parent: UraniumWindow
@@ -190,3 +208,9 @@
   - type: Construction
     graph: WindowDiagonal
     node: uraniumWindowDiagonal
+  # Lambda-Tweak-start: Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.3
+    heatCapacity: 12000
+  # Lambda-Tweak-end
+

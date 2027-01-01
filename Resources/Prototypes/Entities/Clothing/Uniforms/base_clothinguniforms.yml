@@ -28,6 +28,10 @@
     - ClothMade
     - Recyclable
     - WhitelistChameleon
+  # Lambda-Tweak : Stains
+  - type: Appearance
+  - type: Stainable
+  # Lambda-Tweak : Stains
 
 - type: entity
   abstract: true

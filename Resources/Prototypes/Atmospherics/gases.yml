@@ -9,6 +9,7 @@
   reagent: Oxygen
   pricePerMole: 0
   isOxidizer: true
+  density: 1.429 # Lambda-Tweak : Z-Levels
 
 - type: gas
   id: Nitrogen
@@ -20,6 +21,7 @@
   color: '#DA1010'
   reagent: Nitrogen
   pricePerMole: 0
+  density: 1.2506 # Lambda-Tweak : Z-Levels
 
 - type: gas
   id: CarbonDioxide
@@ -31,6 +33,7 @@
   color: '#4e4e4e'
   reagent: CarbonDioxide
   pricePerMole: 0
+  density: 1,9769 # Lambda-Tweak : Z-Levels
 
 - type: gas
   id: Plasma
@@ -46,6 +49,7 @@
   reagent: Plasma
   pricePerMole: 0
   isFuel: true
+  density: 5.3538 # Lambda-Tweak : Z-Levels
 
 - type: gas
   id: Tritium
@@ -61,6 +65,7 @@
   reagent: Tritium
   pricePerMole: 2.5
   isFuel: true
+  density: 0.269 # Lambda-Tweak : Z-Levels
 
 - type: gas
   id: WaterVapor
@@ -75,6 +80,7 @@
   color: '#bffffd'
   reagent: Water
   pricePerMole: 0
+  density: 0.598 # Lambda-Tweak : Z-Levels. Возможно в будущем изменится, либо будет просчитываться динамически, данное число взято при температуре 100 по цельсию.
 
 - type: gas
   id: Ammonia
@@ -91,6 +97,7 @@
   color: '#56941E'
   reagent: Ammonia
   pricePerMole: 0.15
+  density: 0.772 # Lambda-Tweak : Z-Levels
 
 - type: gas
   id: NitrousOxide
@@ -102,6 +109,7 @@
   color: '#8F00FF'
   reagent: NitrousOxide
   pricePerMole: 0.1
+  density: 1.98 # Lambda-Tweak : Z-Levels
 
 - type: gas
   id: Frezon
@@ -117,3 +125,4 @@
   color: '#3a758c'
   reagent: Frezon
   pricePerMole: 1
+  density: 2.2308 # Lambda-Tweak : Z-Levels

@@ -8,6 +8,7 @@
     - outerClothing
   - type: Sprite
     state: icon
+  - type: Stainable # Lambda-Tweak : Stains
 
 - type: entity
   abstract: true
@@ -23,6 +24,8 @@
     walkModifier: 0.9
     sprintModifier: 0.9
   - type: HeldSpeedModifier
+  - type: StainCover
+    slots: [jumpsuit, shoes, gloves]
 
 - type: entity
   abstract: true

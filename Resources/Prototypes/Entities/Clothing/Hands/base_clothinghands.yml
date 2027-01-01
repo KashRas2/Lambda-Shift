@@ -25,6 +25,10 @@
     damageProtection:
       flatReductions:
         Heat: 5 # the average lightbulb only does around four damage!
+  # Lambda-Tweak : Stains
+  - type: Appearance
+  - type: Stainable
+  # Lambda-Tweak : Stains
 
 - type: entity
   abstract: true

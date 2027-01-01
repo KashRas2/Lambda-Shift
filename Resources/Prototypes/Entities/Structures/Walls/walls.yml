@@ -51,6 +51,18 @@
   - type: BlockWeather
   - type: SunShadowCast
   - type: TrayScanReveal
+  # Lambda-Tweak : Z-Levels
+  - type: CEZPhysics
+  - type: CEZLevelHighGround
+  - type: CEZGridConnector
+  - type: CEGridStabilitySupport
+    supportStrength: 100
+  # Lambda-Tweak : Z-Levels
+  # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.4
+    heatCapacity: 10000
+  # Lambda-Tweak : Atmos-Updt
 
 - type: entity
   abstract: true
@@ -164,6 +176,11 @@
       - grilles
       - doors
       base: brick
+  # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.28
+    heatCapacity: 15000
+  # Lambda-Tweak : Atmos-Updt
 
 - type: entity
   parent: [ BaseWall, StructureHealthWallWeak ]
@@ -215,6 +232,11 @@
       - grilles
       - doors
       base: brass
+  # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.7
+    heatCapacity: 11000
+  # Lambda-Tweak : Atmos-Updt
 
 - type: entity
   parent: [ BaseWall, StructureHealthWallWeak ]
@@ -272,6 +294,11 @@
       - grilles
       - doors
       base: meat
+  # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.3
+    heatCapacity: 6000
+  # Lambda-Tweak : Atmos-Updt
 
 - type: entity
   parent: [ BaseWall, BaseStructureHealth ]
@@ -301,6 +328,11 @@
       - marble
       - doors
       base: debug
+  # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.5
+    heatCapacity: 10000
+  # Lambda-Tweak : Atmos-Updt
 
 - type: entity
   parent: WallDebug
@@ -403,6 +435,11 @@
       - grilles
       - doors
       base: gold
+  # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.85
+    heatCapacity: 12000
+  # Lambda-Tweak : Atmos-Updt
 
 - type: entity
   parent: [ BaseWall, StructureHealthWallWeak ]
@@ -458,6 +495,11 @@
       base: plasma
   - type: RadiationBlocker
     resistance: 5
+  # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.3
+    heatCapacity: 18000
+  # Lambda-Tweak : Atmos-Updt
 
 - type: entity
   parent: BaseWall
@@ -510,6 +552,11 @@
   - type: Tag
     tags:
     - SmeltingImmune
+  # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.05
+    heatCapacity: 50000
+  # Lambda-Tweak : Atmos-Updt
 
 - type: entity
   parent: [ WallPlastitaniumIndestructible, StructureHealthWallStrong ]
@@ -526,7 +573,11 @@
         damage: 350
       behaviors:
       - *SpawnGirder
-
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.05
+    heatCapacity: 50000
+  # Lambda-Tweak-end
 - type: entity
   parent: WallDiagonalBase
   id: WallPlastitaniumDiagonalIndestructible
@@ -545,6 +596,11 @@
     tags:
     - Diagonal
     - SmeltingImmune
+  # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.05
+    heatCapacity: 50000
+  # Lambda-Tweak : Atmos-Updt
 
 - type: entity
   parent: [ WallPlastitaniumDiagonalIndestructible, StructureHealthWallStrong ]
@@ -567,6 +623,11 @@
       behaviors:
       - *SoundMetalSlam
       - *SpawnGirder
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.05
+    heatCapacity: 50000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: [ BaseWall, StructureHealthWallStrong ]
@@ -647,6 +708,11 @@
         layer:
         - WallLayer
         density: 2000
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.12
+    heatCapacity: 25000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: WallReinforced
@@ -688,6 +754,11 @@
       - doors
       base: wall
     # Rusted walls should be made weaker through a damage mod status effect.
+  # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.18
+    heatCapacity: 22000
+  # Lambda-Tweak : Atmos-Updt
 
 - type: entity
   parent: [ WallDiagonalBase, StructureHealthWallStrong ]
@@ -711,6 +782,11 @@
       - *SpawnPlasteel
   - type: RadiationBlocker
     resistance: 5
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.12
+    heatCapacity: 25000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: BaseWall
@@ -760,6 +836,12 @@
         density: 4000
   - type: RadiationBlocker
     resistance: 5
+  # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.22
+    heatCapacity: 20000
+  # Lambda-Tweak : Atmos-Updt
+
 
 - type: entity
   parent: [ WallMarbleIndestructible, StructureHealthWallStrong ]
@@ -780,6 +862,11 @@
       - *SpawnPlasteel
   - type: StaticPrice
     price: 150
+  # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.22
+    heatCapacity: 20000
+  # Lambda-Tweak : Atmos-Updt
 
 - type: entity
   parent: [ BaseWall, StructureHealthWallWeak ]
@@ -835,6 +922,11 @@
       base: silver
 
 #shuttle walls
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.85
+    heatCapacity: 12000
+  # Lambda-Tweak-end
 - type: entity
   parent: [ WallDiagonalBase, StructureHealthWallStrong ]
   id: WallShuttleDiagonal
@@ -884,6 +976,11 @@
     resistance: 5
   - type: StaticPrice
     price: 200
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.08
+    heatCapacity: 40000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: [ BaseWall, StructureHealthWallStrong ]
@@ -961,6 +1058,11 @@
         layer:
         - WallLayer
         density: 2000
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.08
+    heatCapacity: 40000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: [ BaseWall, StructureHealthWall ]
@@ -1018,6 +1120,11 @@
       - grilles
       - doors
       base: wall
+  # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.4
+    heatCapacity: 10000
+  # Lambda-Tweak : Atmos-Updt
 
 - type: entity
   parent: [ WallDiagonalBase, StructureHealthWall ]
@@ -1037,6 +1144,11 @@
       - *ChangeNodeGirder
       - *SoundMetalSlam
       - *SpawnSteel
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.4
+    heatCapacity: 10000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: WallSolid
@@ -1078,6 +1190,11 @@
 #      - doors
 #      base: wall
   # Rusted walls should be made weaker through a damage mod status effect.
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.45
+    heatCapacity: 9000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: [ BaseWall, StructureHealthWall ]
@@ -1129,6 +1246,11 @@
     cost: 6
     delay: 8
     fx: EffectRCDDeconstruct8
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.2
+    heatCapacity: 14000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: [ BaseWall, StructureHealthWallStrong ]
@@ -1193,6 +1315,11 @@
   - type: Construction
     graph: Girder
     node: reinforcedWallChitin
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.12
+    heatCapacity: 25000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: WallPlastitanium
@@ -1213,6 +1340,11 @@
       - grilles
       - doors
       base: wall
+  # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.05
+    heatCapacity: 50000
+  # Lambda-Tweak : Atmos-Updt
 
 - type: entity
   parent: WallPlastitaniumDiagonal
@@ -1237,6 +1369,11 @@
       - grilles
       - doors
       base: state
+  # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.05
+    heatCapacity: 50000
+  # Lambda-Tweak : Atmos-Updt
 
 - type: entity
   parent: [ BaseWall, StructureHealthWallWeak ]
@@ -1299,6 +1436,11 @@
       base: uranium
   - type: RadiationBlocker
     resistance: 6
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.25
+    heatCapacity: 30000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: [ BaseWall, StructureHealthBarrierStrong ]
@@ -1354,6 +1496,11 @@
       - grilles
       - doors
       base: wood
+  # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.15
+    heatCapacity: 5000
+  # Lambda-Tweak : Atmos-Updt
 
 - type: entity
   parent: [ BaseWall, StructureHealthBarrier ]
@@ -1412,6 +1559,11 @@
   - type: Construction
     graph: WebStructures
     node: wall
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.2
+    heatCapacity: 2000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: [ BaseWall, StructureHealthWall ]
@@ -1456,6 +1608,11 @@
       - doors
       base: mining
   - type: Appearance
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.35
+    heatCapacity: 16000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: [ WallDiagonalBase, StructureHealthWall ]
@@ -1478,6 +1635,11 @@
       - *SoundMetalSlam
 
 # Mime
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.35
+    heatCapacity: 16000
+  # Lambda-Tweak-end
 
 - type: entity
   id: WallInvisible
@@ -1499,6 +1661,11 @@
         layer:
         - GlassLayer
   - type: Airtight
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0
+    heatCapacity: 100000
+  # Lambda-Tweak-end
 
 - type: entity
   id: WallForce
@@ -1526,6 +1693,11 @@
   - type: Icon
     sprite: Structures/Magic/forcewall.rsi
     state: forcewall
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0
+    heatCapacity: 100000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: [ BaseWall, StructureHealthBarrierStrong ]
@@ -1574,6 +1746,11 @@
       base: concrete
 
 # Cardboard
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.25
+    heatCapacity: 18000
+  # Lambda-Tweak-end
 
 - type: entity
   parent: [ BaseStructure, StructureHealthBarrierWeak ]
@@ -1639,3 +1816,8 @@
   - type: Occluder
   - type: BlockWeather
   - type: SunShadowCast
+    # Lambda-Tweak : Atmos-Updt
+  - type: ThermalConductor
+    thermalConductivity: 0.5
+    heatCapacity: 1000
+  # Lambda-Tweak-end
