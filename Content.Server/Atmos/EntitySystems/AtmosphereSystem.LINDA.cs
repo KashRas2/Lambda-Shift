@@ -90,6 +90,11 @@ namespace Content.Server.Atmos.EntitySystems
                 // Lambda-Tweak : Atmos-Updt
             }
 
+            if (tile.Air != null)
+                React(tile.Air, tile);
+
+            InvalidateVisuals(ent, tile);
+
             ShareZLevelAtmos(ent, tile, adjacentTileLength); // Lambda-Tweak : Z-Levels
 
             var remove = true;
